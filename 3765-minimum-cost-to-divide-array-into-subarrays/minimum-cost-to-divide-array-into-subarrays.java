@@ -10,14 +10,39 @@ class Solution {
         }
 
         long[] f = new long[n + 1];
-        Arrays.fill(f, Long.MAX_VALUE);
-        f[0] = 0;
+        int[] q = new int[n + 1];
+        int head = 0,
+            tail = 0;
+        q[tail++] = 0;
+
         for (int i = 1; i <= n; ++i) {
-            for (int j = 0; j < i; ++j) {
-                long val =
-                    f[j] + s[i] * (c[i] - c[j]) + (long) k * (c[n] - c[j]);
-                f[i] = Math.min(f[i], val);
+            long slope = s[i] + k;
+            while (tail - head >= 2) {
+                int a = q[head],
+                    b = q[head + 1];
+                if (f[b] - f[a] <= slope * (c[b] - c[a])) {
+                    ++head;
+                } else {
+                    break;
+                }
             }
+
+            int j = q[head];
+            f[i] = f[j] + s[i] * (c[i] - c[j]) + (long) k * (c[n] - c[j]);
+
+            while (tail - head >= 2) {
+                int a = q[tail - 2],
+                    b = q[tail - 1];
+                if (
+                    (f[b] - f[a]) * (c[i] - c[b]) >=
+                    (f[i] - f[b]) * (c[b] - c[a])
+                ) {
+                    --tail;
+                } else {
+                    break;
+                }
+            }
+            q[tail++] = i;
         }
         return f[n];
     }
